@@ -1,0 +1,131 @@
+esphome:
+  name: clock
+  friendly_name: Clock
+
+esp32:
+  variant: esp32c3
+  flash_size: 4MB
+  framework:
+    type: esp-idf
+
+logger:
+
+api:
+  encryption:
+    key: ••••••••
+
+ota:
+  - platform: esphome
+    encryption:
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  ap:
+    ssid: Clock Fallback Hotspot
+    password: ••••••••
+
+captive_portal:
+  
+web_server:
+  port: 80
+
+number:
+  - platform: template
+    name: "Brightness"
+    id: brightness
+    optimistic: true
+    min_value: 0
+    max_value: 15
+    step: 1
+    initial_value: 2
+    restore_value: true
+    mode: slider
+    
+time:
+  - platform: sntp
+    id: sntp_time
+    timezone: America/New_York
+
+spi:
+  clk_pin: GPIO0
+  mosi_pin: GPIO2
+
+font:
+  - file: "gfonts://Silkscreen"
+    id: clock_font
+    size: 8
+
+display:
+  - platform: max7219digit
+    cs_pin: GPIO1
+    num_chips: 4
+    intensity: 2
+    rotate_chip: 0
+    reverse_enable: false
+    update_interval: 500ms
+    lambda: |-
+      it.intensity((uint8_t) id(brightness).state);
+
+      static const uint8_t DIGITS[10][8] = {
+        {0x0E,0x11,0x11,0x11,0x11,0x11,0x11,0x0E},
+        {0x04,0x0C,0x04,0x04,0x04,0x04,0x04,0x0E},
+        {0x0E,0x11,0x01,0x02,0x04,0x08,0x10,0x1F},
+        {0x0E,0x11,0x01,0x06,0x01,0x01,0x11,0x0E},
+        {0x02,0x06,0x0A,0x12,0x1F,0x02,0x02,0x02},
+        {0x1F,0x10,0x10,0x1E,0x01,0x01,0x11,0x0E},
+        {0x0E,0x10,0x10,0x1E,0x11,0x11,0x11,0x0E},
+        {0x1F,0x01,0x02,0x02,0x04,0x04,0x04,0x04},
+        {0x0E,0x11,0x11,0x0E,0x11,0x11,0x11,0x0E},
+        {0x0E,0x11,0x11,0x11,0x0F,0x01,0x01,0x0E}
+      };
+      static const uint8_t LETTER_A[5] = {0x2,0x5,0x7,0x5,0x5};
+      static const uint8_t LETTER_P[5] = {0x6,0x5,0x6,0x4,0x4};
+      static const uint8_t LETTER_M[5] = {0x11,0x1B,0x15,0x11,0x11};
+
+      auto draw = [&](int x, int y, const uint8_t *rows, int w, int h) {
+        for (int r = 0; r < h; r++)
+          for (int c = 0; c < w; c++)
+            if (rows[r] & (1 << (w - 1 - c)))
+              it.draw_pixel_at(x + c, y + r, Color::WHITE);
+      };
+
+      auto now = id(sntp_time).now();
+      if (!now.is_valid()) {
+        it.line(12, 4, 19, 4);
+        return;
+      }
+
+      bool mode24 = id(use_24h).state;
+      int colon_x;
+
+      if (mode24) {
+        draw(3, 0, DIGITS[now.hour / 10], 5, 8);
+        draw(9, 0, DIGITS[now.hour % 10], 5, 8);
+        colon_x = 15;
+        draw(17, 0, DIGITS[now.minute / 10], 5, 8);
+        draw(23, 0, DIGITS[now.minute % 10], 5, 8);
+      } else {
+        int hour = now.hour % 12;
+        if (hour == 0) hour = 12;
+        if (hour >= 10) {
+          it.line(1, 0, 1, 7);
+          it.draw_pixel_at(0, 1, Color::WHITE);
+        }
+        draw(3, 0, DIGITS[hour % 10], 5, 8);
+        colon_x = 9;
+        draw(11, 0, DIGITS[now.minute / 10], 5, 8);
+        draw(17, 0, DIGITS[now.minute % 10], 5, 8);
+        draw(23, 3, now.hour < 12 ? LETTER_A : LETTER_P, 3, 5);
+        draw(27, 3, LETTER_M, 5, 5);
+      }
+
+      it.draw_pixel_at(colon_x, 2, Color::WHITE);
+      it.draw_pixel_at(colon_x, 5, Color::WHITE);
+
+switch:
+  - platform: template
+    name: "24-Hour Clock"
+    id: use_24h
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_OFF
