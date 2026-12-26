@@ -90,4 +90,4 @@ It needs `api:` and the device added to Home Assistant. The ESP32-C3 shares one 
 | Sections are in the wrong order | Set `reverse_enable: true` |
 | Board won't boot or flash | GPIO2 is a boot strapping pin. Disconnect DIN while flashing, or move it to GPIO3 and update `mosi_pin` |
 | Flickering or garbled display | The matrix runs on 5V and the board sends 3.3V signals. Add a level shifter such as a 74AHCT125 |
-| Wi-Fi keeps dropping | Keep `output_power: 8.5dB` under `wifi:` |
+| Wi-Fi is slow to connect or keeps dropping | Adjust `output_power` under `wifi:`. Boards vary: 15dB worked better than 8.5dB on this build |
