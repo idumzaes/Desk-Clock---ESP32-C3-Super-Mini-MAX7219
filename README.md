@@ -9,6 +9,7 @@ A small Wi-Fi clock built with an ESP32-C3 Super Mini, a MAX7219 32x8 LED matrix
 - Brightness slider (0–15) and 24-hour switch in the web interface
 - Settings are kept after a reboot
 - Time synced over the internet (SNTP)
+- Bluetooth proxy for Home Assistant
 
 ## Hardware
 
@@ -67,10 +68,24 @@ A short line in the middle of the display means the clock is still waiting for t
 
 The web page has no password by default, so anyone on your network can change these settings.
 
+## Bluetooth Proxy
+
+The clock also works as a Home Assistant [Bluetooth proxy](https://esphome.io/components/bluetooth_proxy/):
+
+```yaml
+esp32_ble_tracker:
+
+bluetooth_proxy:
+  active: true
+```
+
+It needs `api:` and the device added to Home Assistant. The ESP32-C3 shares one radio between Wi-Fi and Bluetooth and has limited memory. If it becomes unstable, remove `web_server:` and use the controls in Home Assistant instead, or remove the proxy.
+
 ## Troubleshooting
 
 | Problem | Try |
 |---------|-----|
+| Too bright, even at 0 | Put tinted acrylic, window film or white paper over the matrix. 0 is the dimmest the chip can be set in software |
 | Characters are sideways | Change `rotate_chip` to 90, 180 or 270 |
 | Sections are in the wrong order | Set `reverse_enable: true` |
 | Board won't boot or flash | GPIO2 is a boot strapping pin. Disconnect DIN while flashing, or move it to GPIO3 and update `mosi_pin` |
