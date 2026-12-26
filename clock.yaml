@@ -14,6 +14,11 @@ api:
   encryption:
     key: ••••••••
 
+esp32_ble_tracker:
+
+bluetooth_proxy:
+  active: true    
+
 ota:
   - platform: esphome
     encryption:
@@ -25,6 +30,7 @@ wifi:
     ssid: Clock Fallback Hotspot
     password: ••••••••
 
+  output_power: 8.5dB
 captive_portal:
   
 web_server:
