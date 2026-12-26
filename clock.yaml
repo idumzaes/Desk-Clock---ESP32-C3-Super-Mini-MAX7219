@@ -1,3 +1,6 @@
+# Board: ESP32-C3 Super Mini (Generic)
+# Definition: definitions/boards/esp32-c3-supermini/manifest.yaml
+
 esphome:
   name: clock
   friendly_name: Clock
@@ -14,11 +17,6 @@ api:
   encryption:
     key: ••••••••
 
-esp32_ble_tracker:
-
-bluetooth_proxy:
-  active: true    
-
 ota:
   - platform: esphome
     encryption:
@@ -29,12 +27,17 @@ wifi:
   ap:
     ssid: Clock Fallback Hotspot
     password: ••••••••
+  output_power: 15dB
 
-  output_power: 8.5dB
 captive_portal:
   
 web_server:
   port: 80
+
+esp32_ble_tracker:
+
+bluetooth_proxy:
+  active: true    
 
 number:
   - platform: template
